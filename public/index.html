@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Savewell — Videos, Shorts, Music &amp; Photos</title>
+  <meta name="description" content="Download long-form videos, shorts, reels, music, and photos from any platform in one click." />
+  <meta name="theme-color" content="#111110" id="themeColorMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Savewell" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var pref = 'auto';
+      try { pref = localStorage.getItem('savewell_theme_pref') || 'auto'; } catch (e) {}
+      var hour = new Date().getHours();
+      var resolved = pref === 'auto' ? (hour >= 6 && hour < 19 ? 'light' : 'dark') : pref;
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.setAttribute('data-theme-pref', pref);
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Subtle editorial background texture -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-wash" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v12" />
+            <path d="m7 11 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </span>
+        <span class="brand-name">Savewell</span>
+      </a>
+
+      <nav class="section-nav" aria-label="Media sections">
+        <button class="nav-tab active" data-tab="all" type="button">All</button>
+        <button class="nav-tab" data-tab="videos" type="button">Videos</button>
+        <button class="nav-tab" data-tab="shorts" type="button">Shorts &amp; Reels</button>
+        <button class="nav-tab" data-tab="music" type="button">Music</button>
+        <button class="nav-tab" data-tab="photos" type="button">Photos</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-pill" id="themeToggleBtn" type="button" title="Theme follows your local timezone (click to switch)">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true"></span>
+          <span class="btn-text-hide-sm" id="themeLabel">Auto</span>
+        </button>
+        <button class="engine-pill" id="enginePill" type="button" title="Check downloader engine status">
+          <span class="status-dot" id="engineDot"></span>
+          <span id="engineLabel">Checking</span>
+        </button>
+        <button class="icon-pill" id="openPhoneBtn" type="button" aria-label="Open on phone">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+            <path d="M12 18h.01" />
+          </svg>
+          <span class="btn-text-hide-sm">Phone</span>
+        </button>
+        <button class="icon-pill history-btn" id="openHistoryBtn" type="button" aria-label="Open session history">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span class="btn-text-hide-sm">History</span>
+          <span class="history-count" id="historyCount" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container main-content">
+    <!-- Engine notice (shown only if yt-dlp is missing) -->
+    <aside class="engine-banner" id="engineBanner" hidden>
+      <div class="engine-banner-copy">
+        <strong>Direct downloads are ready.</strong>
+        <span>For YouTube, Instagram, TikTok, SoundCloud, and X links, install <code>yt-dlp</code> and <code>ffmpeg</code> locally:</span>
+      </div>
+      <div class="engine-banner-actions">
+        <code class="cmd-chip" id="installCmd">brew install yt-dlp ffmpeg</code>
+        <button class="btn-subtle btn-sm" id="copyCmdBtn" type="button">Copy</button>
+        <button class="btn-icon" id="dismissBannerBtn" type="button" aria-label="Dismiss notice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Hero & Universal Fetch Bar -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow-row">
+          <span class="eyebrow-badge">Universal Media Saver</span>
+          <span class="eyebrow-time" id="localTimeNote"></span>
+        </div>
+        <h1>Save any media, <em>beautifully</em> fast.</h1>
+        <p class="hero-sub">Long-form videos, vertical reels, music tracks, and full-resolution photos—fetched cleanly in one place for Mac, iPhone, and Android.</p>
+      </div>
+
+      <form class="grab-bar" id="universalForm" novalidate>
+        <div class="grab-input-wrap">
+          <svg class="grab-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <input
+            type="url"
+            id="universalInput"
+            class="grab-input"
+            placeholder="Paste a link from YouTube, Instagram, TikTok, SoundCloud, X, or direct file..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Media URL"
+          />
+          <span class="detected-chip" id="detectedChip" hidden></span>
+          <button type="button" class="clear-input-btn" id="clearInputBtn" aria-label="Clear link" title="Clear" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+          <button type="button" class="paste-btn" id="pasteBtn" title="Paste from clipboard">Paste</button>
+        </div>
+        <button type="submit" class="btn-primary" id="universalSubmit">
+          <span class="btn-label">Fetch</span>
+          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="grab-meta">
+        <label class="toggle-wrap">
+          <input type="checkbox" id="autoDownloadToggle" />
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span>Auto-start download after fetching</span>
+        </label>
+        <div class="grab-hint">Press <kbd>⌘V</kbd> anywhere to paste · Session clears on refresh</div>
+      </div>
+
+      <!-- Inline Feedback / Error / Progress -->
+      <div class="status-bar" id="statusBar" hidden role="status" aria-live="polite"></div>
+
+      <!-- Ready / Preview Result Card -->
+      <div class="result-card" id="resultCard" hidden></div>
+    </section>
+
+    <!-- Bento Grid of Divided Sections -->
+    <div class="sections-grid" id="sectionsStack">
+
+      <!-- 01 · Videos -->
+      <section class="media-section tone-card-videos" data-section="videos" id="section-videos">
+        <div class="section-head">
+          <div class="section-title-group">
+            <div class="section-icon tone-videos" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="14" x="3" y="5" rx="2.5" />
+                <path d="m10 9 5 3-5 3z" />
+              </svg>
+            </div>
+            <div>
+              <div class="section-title-line">
+                <span class="section-num">01</span>
+                <h2>Videos</h2>
+              </div>
+              <p class="section-desc">Long-form videos in HD, 2K, or 4K MP4 with synced audio.</p>
+            </div>
+          </div>
+          <span class="default-format"><code>MP4 · HD</code></span>
+        </div>
+
+        <form class="section-form" data-section="videos">
+          <input type="url" class="section-input" placeholder="YouTube, Vimeo, X, Reddit, or .mp4 URL..." autocomplete="off" spellcheck="false" />
+          <div class="section-form-row">
+            <select class="section-select" aria-label="Default video quality">
+              <option value="best">Best HD</option>
+              <option value="h-1080">1080p MP4</option>
+              <option value="h-720">720p MP4</option>
+              <option value="h-480">480p MP4</option>
+            </select>
+            <button type="submit" class="btn-section tone-videos-btn">Fetch video</button>
+          </div>
+        </form>
+
+        <div class="platform-row">
+          <span>YouTube</span>
+          <span>Vimeo</span>
+          <span>Facebook</span>
+          <span>X / Twitter</span>
+          <span>Reddit</span>
+          <span>Twitch</span>
+          <span>Direct MP4</span>
+        </div>
+
+        <div class="section-recents" data-recents="videos"></div>
+      </section>
+
+      <!-- 02 · Shorts & Reels -->
+      <section class="media-section tone-card-shorts" data-section="shorts" id="section-shorts">
+        <div class="section-head">
+          <div class="section-title-group">
+            <div class="section-icon tone-shorts" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="12" height="18" x="6" y="3" rx="2.5" />
+                <path d="m10.5 9.5 4.5 2.5-4.5 2.5z" />
+              </svg>
+            </div>
+            <div>
+              <div class="section-title-line">
+                <span class="section-num">02</span>
+                <h2>Shorts &amp; Reels</h2>
+              </div>
+              <p class="section-desc">Vertical short-form clips saved in crisp original ratio.</p>
+            </div>
+          </div>
+          <span class="default-format"><code>9:16 · MP4</code></span>
+        </div>
+
+        <form class="section-form" data-section="shorts">
+          <input type="url" class="section-input" placeholder="YouTube Short, Instagram Reel, TikTok URL..." autocomplete="off" spellcheck="false" />
+          <div class="section-form-row">
+            <select class="section-select" aria-label="Default short quality">
+              <option value="best">Original HD</option>
+              <option value="h-1080">1080p vertical</option>
+              <option value="h-720">720p vertical</option>
+            </select>
+            <button type="submit" class="btn-section tone-shorts-btn">Fetch clip</button>
+          </div>
+        </form>
+
+        <div class="platform-row">
+          <span>YouTube Shorts</span>
+          <span>Instagram Reels</span>
+          <span>TikTok</span>
+          <span>FB Reels</span>
+          <span>Spotlight</span>
+        </div>
+
+        <div class="section-recents" data-recents="shorts"></div>
+      </section>
+
+      <!-- 03 · Music & Audio -->
+      <section class="media-section tone-card-music" data-section="music" id="section-music">
+        <div class="section-head">
+          <div class="section-title-group">
+            <div class="section-icon tone-music" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+            <div>
+              <div class="section-title-line">
+                <span class="section-num">03</span>
+                <h2>Music &amp; Audio</h2>
+              </div>
+              <p class="section-desc">Grab tracks or extract clean audio from any video link.</p>
+            </div>
+          </div>
+          <span class="default-format"><code>MP3 · 320k</code></span>
+        </div>
+
+        <form class="section-form" data-section="music">
+          <input type="url" class="section-input" placeholder="SoundCloud, YT Music, Bandcamp, or .mp3 URL..." autocomplete="off" spellcheck="false" />
+          <div class="section-form-row">
+            <select class="section-select" aria-label="Default audio format">
+              <option value="mp3-320">MP3 · 320k</option>
+              <option value="mp3-192">MP3 · 192k</option>
+              <option value="m4a">M4A</option>
+              <option value="wav">WAV</option>
+            </select>
+            <button type="submit" class="btn-section tone-music-btn">Fetch audio</button>
+          </div>
+        </form>
+
+        <div class="platform-row">
+          <span>YouTube Music</span>
+          <span>SoundCloud</span>
+          <span>Bandcamp</span>
+          <span>Mixcloud</span>
+          <span>Direct MP3 / WAV</span>
+        </div>
+
+        <div class="section-recents" data-recents="music"></div>
+      </section>
+
+      <!-- 04 · Photos & Images -->
+      <section class="media-section tone-card-photos" data-section="photos" id="section-photos">
+        <div class="section-head">
+          <div class="section-title-group">
+            <div class="section-icon tone-photos" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2.5" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" />
+              </svg>
+            </div>
+            <div>
+              <div class="section-title-line">
+                <span class="section-num">04</span>
+                <h2>Photos &amp; Images</h2>
+              </div>
+              <p class="section-desc">Full-resolution photos, thumbnails, and image carousels.</p>
+            </div>
+          </div>
+          <span class="default-format"><code>Original</code></span>
+        </div>
+
+        <form class="section-form" data-section="photos">
+          <input type="url" class="section-input" placeholder="Instagram post, Pinterest, Unsplash, or image URL..." autocomplete="off" spellcheck="false" />
+          <div class="section-form-row">
+            <select class="section-select" aria-label="Default image option">
+              <option value="original">Original size</option>
+            </select>
+            <button type="submit" class="btn-section tone-photos-btn">Fetch photo</button>
+          </div>
+        </form>
+
+        <div class="platform-row">
+          <span>Instagram</span>
+          <span>Pinterest</span>
+          <span>Unsplash</span>
+          <span>Pexels</span>
+          <span>Imgur</span>
+          <span>JPG / PNG / WebP</span>
+        </div>
+
+        <div class="section-recents" data-recents="photos"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">Savewell — private, zero-memory session downloader. History resets whenever you refresh.</p>
+      <div class="footer-links">
+        <span>Theme adjusts automatically to your local time</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- History Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="history-drawer" id="historyDrawer" aria-hidden="true" aria-label="Session download history">
+    <div class="drawer-head">
+      <div>
+        <h3>Session History</h3>
+        <p class="drawer-sub">Temporary only — clears automatically on refresh.</p>
+      </div>
+      <div class="drawer-head-actions">
+        <button class="btn-subtle btn-sm" id="clearHistoryBtn" type="button">Clear</button>
+        <button class="btn-icon" id="closeHistoryBtn" type="button" aria-label="Close history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-filters" id="drawerFilters">
+      <button class="filter-chip active" data-filter="all" type="button">All</button>
+      <button class="filter-chip" data-filter="videos" type="button">Videos</button>
+      <button class="filter-chip" data-filter="shorts" type="button">Shorts</button>
+      <button class="filter-chip" data-filter="music" type="button">Music</button>
+      <button class="filter-chip" data-filter="photos" type="button">Photos</button>
+    </div>
+
+    <div class="drawer-body" id="historyList"></div>
+  </aside>
+
+  <!-- Open on Phone Modal -->
+  <div class="modal-backdrop" id="phoneModalBackdrop" hidden></div>
+  <div class="phone-modal" id="phoneModal" role="dialog" aria-modal="true" aria-labelledby="phoneModalTitle" hidden>
+    <div class="modal-head">
+      <div>
+        <h3 id="phoneModalTitle">Open on iPhone or Android</h3>
+        <p class="drawer-sub">Scan with your phone camera on the same Wi-Fi or hotspot.</p>
+      </div>
+      <button class="btn-icon" id="closePhoneBtn" type="button" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="qr-box">
+      <img id="qrImage" src="" alt="QR code to open Savewell on your phone" width="200" height="200" />
+    </div>
+
+    <div class="phone-url-row">
+      <code id="phoneUrlText">Detecting...</code>
+      <button type="button" class="btn-subtle btn-sm" id="copyPhoneUrlBtn">Copy</button>
+    </div>
+
+    <div class="phone-tips">
+      <div class="phone-tip">
+        <strong>iPhone (Safari)</strong>
+        <span>Tap Share → <em>Add to Home Screen</em> to use it like an app.</span>
+      </div>
+      <div class="phone-tip">
+        <strong>Android (Chrome)</strong>
+        <span>Tap Menu → <em>Install app</em>. You can also share links straight into Savewell.</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
