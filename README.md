@@ -33,4 +33,6 @@ flyctl auth login
 flyctl deploy
 ```
 
+Social platforms may block requests from hosted servers, including requests for public posts. Savewell does not use your platform account sign-in, so private or sign-in-required content is not supported. If a public post is blocked by the host, try running Savewell locally.
+
 > Please only download content you own or have permission to save.

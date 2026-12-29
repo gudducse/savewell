@@ -434,7 +434,7 @@ function runYtDlpJson(url) {
 function cleanYtDlpError(raw) {
   const text = String(raw || '');
   if (/Private video|members-only|Sign in|login required|cookies/i.test(text)) {
-    return 'This post is private or requires signing in on the source platform.';
+    return 'The source platform rejected this request. The post may be private, require sign-in, or block downloads from this server. Try a public post or run Savewell on your own machine; Savewell does not use your browser sign-in.';
   }
   if (/Unsupported URL/i.test(text)) {
     return 'This URL is not directly supported by the downloader.';
