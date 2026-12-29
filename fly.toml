@@ -1,17 +1,19 @@
-# Fly.io configuration for Savewell
-# Run `fly launch --copy-config --no-deploy` (or edit app name) then `fly deploy`
+# fly.toml app configuration file generated for savewell on 2026-12-29T15:12:03Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
 
-app = 'savewell-app'
-primary_region = 'bom'
+app = 'savewell'
+primary_region = 'sin'
 
 [build]
   dockerfile = 'Dockerfile'
 
 [env]
-  NODE_ENV = 'production'
-  PORT = '3000'
   HOST = '0.0.0.0'
   MAX_FILESIZE = '500M'
+  NODE_ENV = 'production'
+  PORT = '3000'
 
 [http_service]
   internal_port = 3000
@@ -22,10 +24,10 @@ primary_region = 'bom'
   processes = ['app']
 
   [[http_service.checks]]
-    grace_period = '15s'
     interval = '30s'
-    method = 'GET'
     timeout = '10s'
+    grace_period = '15s'
+    method = 'GET'
     path = '/api/health'
 
 [[vm]]
