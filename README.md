@@ -33,6 +33,12 @@ flyctl auth login
 flyctl deploy
 ```
 
+## Deploy from GitHub with Render
+
+The repository includes a `render.yaml` Blueprint for the Docker-based web service. In Render, choose **New + → Blueprint**, connect this GitHub repository, and apply the Blueprint. Render will build the Dockerfile and provide a public `onrender.com` URL.
+
+The free web service sleeps after 15 minutes without traffic, so the first request after inactivity may take longer. An always-on service requires a paid Render plan.
+
 Social platforms may block requests from hosted servers, including requests for public posts. Savewell does not use your platform account sign-in, so private or sign-in-required content is not supported. If a public post is blocked by the host, try running Savewell locally.
 
 > Please only download content you own or have permission to save.
